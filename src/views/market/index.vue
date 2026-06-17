@@ -36,7 +36,7 @@
             
             <div class="asset-details">
               <h3 class="asset-title">{{ asset.assetName }}</h3>
-              <p class="asset-desc">包含完整元数据、存证哈希及使用许可。支持在可信沙盒内运行。</p>
+              <p class="asset-desc">{{ asset.assetDescription }}</p>
               
               <div class="asset-meta">
                 <div class="meta-item">
@@ -45,7 +45,7 @@
                 </div>
                 <div class="meta-item">
                   <el-icon><Timer /></el-icon>
-                  <span>更新: 2026-05-20</span>
+                  <span>发布时间: {{ formatDate(asset.createTime) }}</span>
                 </div>
               </div>
 
@@ -72,11 +72,17 @@ import { Search, User, Timer } from '@element-plus/icons-vue';
 import { getAssetList } from '../../api/asset';
 import { purchaseAsset } from '../../api/order';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import dayjs from 'dayjs';
 
 const assets = ref<any[]>([]);
 const searchQuery = ref('');
 const filterType = ref('');
 const loading = ref(false);
+
+const formatDate = (date: string) => {
+  if (!date) return '-';
+  return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
+};
 
 const fetchAssets = async () => {
   loading.value = true;

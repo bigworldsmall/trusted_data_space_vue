@@ -20,15 +20,15 @@
             show-password
           />
         </el-form-item>
-        <el-form-item prop="email">
-          <el-input v-model="registerForm.email" placeholder="邮箱" :prefix-icon="Message" />
-        </el-form-item>
-        <el-form-item prop="phone">
-          <el-input v-model="registerForm.phone" placeholder="手机号" :prefix-icon="Iphone" />
+        <el-form-item prop="roleId">
+          <el-radio-group v-model="registerForm.roleId" class="roleId-group">
+            <el-radio :label="2" border>我是买方 (Buyer)</el-radio>
+            <el-radio :label="3" border>我是卖方 (Seller)</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="loading" class="register-button" @click="handleRegister">
-            注册
+            立即注册
           </el-button>
         </el-form-item>
         <div class="form-footer">
@@ -54,17 +54,13 @@ const loading = ref(false);
 const registerForm = reactive({
   userName: '',
   password: '',
-  email: '',
-  phone: '',
+  roleId: 2, // 2: Buyer, 3: Seller
 });
 
 const rules = {
   userName: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ],
+  roleId: [{ required: true, message: '请选择您的注册身份', trigger: 'change' }],
 };
 
 const handleRegister = async () => {
@@ -120,6 +116,19 @@ const handleRegister = async () => {
 
 .register-button {
   width: 100%;
+}
+
+.roleId-group {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.roleId-group :deep(.el-radio) {
+  margin-right: 0;
+  flex: 1;
+  text-align: center;
 }
 
 .form-footer {

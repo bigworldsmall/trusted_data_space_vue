@@ -7,6 +7,13 @@ export function getAssetList() {
   });
 }
 
+export function getMyAssets() {
+  return request({
+    url: '/api/data/asset/my',
+    method: 'get',
+  });
+}
+
 export function getAssetDetail(id: number | string) {
   return request({
     url: `/api/data/asset/${id}`,

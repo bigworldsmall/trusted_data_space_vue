@@ -49,6 +49,11 @@ const router = createRouter({
           meta: { title: '科研项目' }
         },
         {
+          path: 'profile',
+          component: () => import('../views/profile/index.vue'),
+          meta: { title: '个人中心' }
+        },
+        {
             path: 'system',
             component: () => import('../views/system/index.vue'),
             meta: { title: '系统管理', roles: ['ADMIN'] }

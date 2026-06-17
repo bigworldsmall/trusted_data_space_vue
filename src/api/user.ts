@@ -59,3 +59,19 @@ export function deleteUser(id: number) {
     method: 'delete',
   });
 }
+
+export function updateProfile(data: { newUserName?: string; newPassword?: string }) {
+  return request({
+    url: '/api/sys/user/profile',
+    method: 'post',
+    data,
+  });
+}
+
+export function getActiveUserCount() {
+  return request({
+    url: '/api/sys/user/active/count',
+    method: 'get',
+  });
+}
+

@@ -2,8 +2,8 @@
   <div class="assets-container">
     <div class="assets-header">
       <div class="header-content">
-        <h1>我的资产仓库</h1>
-        <p>管理您上传的所有数据资产，查看审核状态及交易统计。</p>
+        <h1>{{ isAdmin ? '全网资产管理' : '我的资产仓库' }}</h1>
+        <p>{{ isAdmin ? '系统所有已上传的数据资产概览与管理。' : '管理您上传的所有数据资产，查看审核状态及交易统计。' }}</p>
       </div>
       <el-button type="primary" :icon="Upload" @click="uploadDialogVisible = true">上传新资产</el-button>
     </div>
@@ -13,7 +13,7 @@
         <el-card shadow="never" class="table-card">
           <el-table 
             v-loading="loading" 
-            :data="myAssets" 
+            :data="assets" 
             style="width: 100%"
             :header-cell-style="{ background: '#f8fafc' }"
           >
@@ -60,6 +60,14 @@
       <el-form :model="uploadForm" label-position="top" class="upload-form">
         <el-form-item label="资产名称" required>
           <el-input v-model="uploadForm.assetName" placeholder="例如：2026年交通流历史数据集" />
+        </el-form-item>
+        <el-form-item label="数据描述">
+          <el-input 
+            v-model="uploadForm.assetDescription" 
+            type="textarea" 
+            :rows="3" 
+            placeholder="请简要描述该数据资产的主要内容、格式及用途..." 
+          />
         </el-form-item>
         <el-row :gutter="16">
           <el-col :span="12">
@@ -109,35 +117,32 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { Upload, UploadFilled } from '@element-plus/icons-vue';
-import { getAssetList, uploadAsset, deleteAsset } from '../../api/asset';
+import { getAssetList, getMyAssets, uploadAsset, deleteAsset } from '../../api/asset';
 import { useUserStore } from '../../store/user';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 const userStore = useUserStore();
-const allAssets = ref<any[]>([]);
+const assets = ref<any[]>([]);
 const loading = ref(false);
 const uploadDialogVisible = ref(false);
 const uploading = ref(false);
 
+const isAdmin = computed(() => userStore.roles.includes('ADMIN'));
+
 const uploadForm = ref({
   assetName: '',
+  assetDescription: '',
   assetType: '',
   price: 0,
   priceUnit: 'CNY',
 });
 const selectedFile = ref<File | null>(null);
 
-// Only show assets uploaded by the current user
-const myAssets = computed(() => {
-  if (!userStore.userInfo) return [];
-  return allAssets.value.filter(asset => asset.providerId === userStore.userInfo.userId);
-});
-
 const fetchAssets = async () => {
   loading.value = true;
   try {
-    const data = await getAssetList();
-    allAssets.value = data as any;
+    const data = isAdmin.value ? await getAssetList() : await getMyAssets();
+    assets.value = data as any;
   } catch (error) {
     console.error(error);
   } finally {
@@ -170,6 +175,7 @@ const handleUpload = async () => {
   try {
     const formData = new FormData();
     formData.append('assetName', uploadForm.value.assetName);
+    formData.append('assetDescription', uploadForm.value.assetDescription);
     formData.append('assetType', uploadForm.value.assetType);
     formData.append('price', uploadForm.value.price.toString());
     formData.append('priceUnit', uploadForm.value.priceUnit);

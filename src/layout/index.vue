@@ -107,6 +107,8 @@ const handleCommand = (command: string) => {
     userStore.logout().then(() => {
       router.push('/login');
     });
+  } else if (command === 'profile') {
+    router.push('/profile');
   }
 };
 </script>

@@ -86,7 +86,7 @@
         </el-table-column>
         <el-table-column prop="price" label="成交金额">
           <template #default="scope">
-            <span class="price-text">{{ scope.row.price }} {{ scope.row.priceUnit }}</span>
+            <span class="price-text">{{ scope.row.assetPrice }} {{ scope.row.priceUnit }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="交易时间" width="200" />
@@ -109,6 +109,7 @@ import {
 import { getAssetList } from '../../api/asset';
 import { getMyOrders, getAllOrders } from '../../api/order';
 import { getMyProjects } from '../../api/project';
+import { getActiveUserCount } from '../../api/user';
 
 // ECharts setup
 import { use } from 'echarts/core';
@@ -177,6 +178,9 @@ const fetchData = async () => {
 
     const projects = await getMyProjects() as any;
     stats.value[2].value = projects.length.toString();
+
+    const activeUsers = await getActiveUserCount() as any;
+    stats.value[3].value = activeUsers.toString();
   } catch (error) {
     console.error(error);
   }
