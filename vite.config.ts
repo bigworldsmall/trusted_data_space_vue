@@ -8,7 +8,8 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:8082',
+        // target: 'http://172.16.20.14:8082',
+        target: 'http://127.0.0.1:8082',
         changeOrigin: true,
       }
     }
