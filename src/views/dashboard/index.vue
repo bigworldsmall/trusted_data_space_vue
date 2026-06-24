@@ -51,17 +51,20 @@
           <template #header>
             <div class="card-header">
               <span class="title">最近动态</span>
-              <el-link type="primary" :underline="false">查看全部</el-link>
+              <el-link type="primary" :underline="false" @click="allActivitiesVisible = true">查看全部</el-link>
             </div>
           </template>
           <div class="activity-list">
-            <div v-for="(item, index) in activities" :key="index" class="activity-item">
-              <div class="activity-dot" :style="{ backgroundColor: item.color }"></div>
-              <div class="activity-content">
-                <p class="activity-msg">{{ item.msg }}</p>
-                <span class="activity-time">{{ item.time }}</span>
+            <template v-if="activities.length > 0">
+              <div v-for="(item, index) in activities" :key="index" class="activity-item">
+                <div class="activity-dot" :style="{ backgroundColor: item.color }"></div>
+                <div class="activity-content">
+                  <p class="activity-msg">{{ item.msg }}</p>
+                  <span class="activity-time">{{ item.time }}</span>
+                </div>
               </div>
-            </div>
+            </template>
+            <el-empty v-else :image-size="60" description="暂无动态" style="padding: 20px 0;" />
           </div>
         </el-card>
       </el-col>
@@ -97,18 +100,38 @@
         </el-table-column>
       </el-table>
     </el-card>
+
+    <!-- All Activities Dialog -->
+    <el-dialog v-model="allActivitiesVisible" title="全部动态" width="650px" destroy-on-close>
+      <div class="all-activities-timeline" style="max-height: 500px; overflow-y: auto; padding: 10px 20px;">
+        <el-timeline v-if="allActivities.length > 0">
+          <el-timeline-item
+            v-for="(item, index) in allActivities"
+            :key="index"
+            :color="item.color"
+            :timestamp="item.createTime ? item.createTime.replace('T', ' ') : ''"
+            placement="top"
+          >
+            <div class="activity-timeline-content" style="font-size: 14px; color: #334155; font-weight: 500;">
+              {{ item.msg }}
+            </div>
+          </el-timeline-item>
+        </el-timeline>
+        <el-empty v-else description="暂无动态" />
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useUserStore } from '../../store/user';
 import { 
   Files
 } from '@element-plus/icons-vue';
 import { getAssetList } from '../../api/asset';
 import { getMyOrders, getAllOrders } from '../../api/order';
-import { getMyProjects } from '../../api/project';
+import { getMyProjects, getAllProjects } from '../../api/project';
 import { getActiveUserCount } from '../../api/user';
 
 // ECharts setup
@@ -127,15 +150,49 @@ const stats = ref([
   { title: '全网资产', value: '1,284', icon: 'Files', color: '#4f46e5', trend: 12.5 },
   { title: '我的订单', value: '0', icon: 'ShoppingCart', color: '#10b981', trend: 8.2 },
   { title: '正在运行项目', value: '0', icon: 'Collection', color: '#f59e0b', trend: -2.4 },
-  { title: '系统活跃用户', value: '42', icon: 'User', color: '#ef4444', trend: 5.7 },
+  { title: '系统活跃用户', value: '42', icon: 'User', color: '#ef4444', trend: -5.7 },
 ]);
 
 const recentOrders = ref([]);
-const activities = ref([
-  { msg: '成功购买了 "医疗影像数据集-V2"', time: '2小时前', color: '#10b981' },
-  { msg: '创建了新项目 "跨域隐私计算研究"', time: '5小时前', color: '#4f46e5' },
-  { msg: '上传了数据资产 "交通流历史记录"', time: '1天前', color: '#f59e0b' },
-]);
+const allActivities = ref<any[]>([]);
+const allActivitiesVisible = ref(false);
+
+const activities = computed(() => {
+  return allActivities.value.slice(0, 5);
+});
+
+const parseDate = (dateStr: string) => {
+  if (!dateStr) return 0;
+  const cleaned = dateStr.replace('T', ' ').replace(/-/g, '/');
+  const t = Date.parse(cleaned);
+  return isNaN(t) ? 0 : t;
+};
+
+const formatRelativeTime = (timeStr: string) => {
+  if (!timeStr) return '';
+  const cleaned = timeStr.replace('T', ' ').replace(/-/g, '/');
+  const date = new Date(cleaned);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  if (isNaN(diffMs)) return timeStr.replace('T', ' ');
+  
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHr = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHr / 24);
+  
+  if (diffSec < 60) {
+    return '刚刚';
+  } else if (diffMin < 60) {
+    return `${diffMin}分钟前`;
+  } else if (diffHr < 24) {
+    return `${diffHr}小时前`;
+  } else if (diffDay < 30) {
+    return `${diffDay}天前`;
+  } else {
+    return timeStr.replace('T', ' ').substring(0, 16);
+  }
+};
 
 const chartOption = ref({
   tooltip: { trigger: 'axis' },
@@ -181,6 +238,35 @@ const fetchData = async () => {
 
     const activeUsers = await getActiveUserCount() as any;
     stats.value[3].value = activeUsers.toString();
+
+    // Fetch all projects for activities
+    const allProjects = await getAllProjects() as any;
+
+    const assetActivities = (assetList || []).map((item: any) => ({
+      msg: `上传了 "${item.assetName}" 数据`,
+      time: formatRelativeTime(item.createTime),
+      createTime: item.createTime,
+      color: '#f59e0b'
+    }));
+
+    const orderActivities = (allOrders || []).map((item: any) => ({
+      msg: `购买了 "${item.assetName}" 数据`,
+      time: formatRelativeTime(item.createTime),
+      createTime: item.createTime,
+      color: '#10b981'
+    }));
+
+    const projectActivities = (allProjects || []).map((item: any) => ({
+      msg: `创建了 "${item.projectName}" 项目`,
+      time: formatRelativeTime(item.createTime),
+      createTime: item.createTime,
+      color: '#4f46e5'
+    }));
+
+    const combinedActivities = [...assetActivities, ...orderActivities, ...projectActivities];
+    combinedActivities.sort((a, b) => parseDate(b.createTime) - parseDate(a.createTime));
+    
+    allActivities.value = combinedActivities;
   } catch (error) {
     console.error(error);
   }

@@ -19,7 +19,7 @@
       >
         <el-table-column prop="orderId" label="订单编号" width="100" />
         
-        <el-table-column label="资产详情" min-width="250">
+        <el-table-column label="资产详情" min-width="120">
           <template #default="scope">
             <div class="asset-info">
               <div class="asset-icon" :class="scope.row.assetType.toLowerCase()">
@@ -36,6 +36,14 @@
           </template>
         </el-table-column>
 
+        <el-table-column label="资产描述" width="250">
+          <template #default="scope">
+            <div class="time-cell">
+              <span>{{ formatPrice(scope.row.assetDescription) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
         <el-table-column label="成交价格" width="160">
           <template #default="scope">
             <div class="price-box">
@@ -45,19 +53,8 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="质量评分" width="120">
-          <template #default="scope">
-            <el-rate
-              v-model="scope.row.qualityScore"
-              disabled
-              show-score
-              text-color="#ff9900"
-              score-template="{value}"
-            />
-          </template>
-        </el-table-column>
 
-        <el-table-column label="资产哈希" min-width="200">
+        <el-table-column label="资产哈希" min-width="100">
           <template #default="scope">
             <div class="hash-cell">
               <el-tooltip :content="scope.row.fileHash" placement="top">

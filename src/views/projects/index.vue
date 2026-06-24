@@ -135,7 +135,7 @@
                   @click="chooseDataset(dataset)"
                 >
                   <span class="dataset-name">{{ dataset.assetName }}</span>
-                  <span class="dataset-meta">{{ dataset.assetType }} · {{ dataset.rowCount || dataset.sampleCount || 0 }} 条</span>
+                  <span class="dataset-meta">{{ dataset.assetType }} </span>
                   <span class="dataset-path">挂载到 /mnt/data</span>
                 </button>
               </div>

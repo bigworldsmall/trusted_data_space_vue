@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { User, Lock, Message, Iphone } from '@element-plus/icons-vue';
+import { User, Lock } from '@element-plus/icons-vue';
 import { register as registerApi } from '../../api/user';
 import { ElMessage } from 'element-plus';
 
